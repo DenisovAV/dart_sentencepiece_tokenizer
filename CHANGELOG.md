@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-04-14
+
+### Added
+
+- **Unicode Normalization via Precompiled Charsmap (DARTS trie)** (#12, #23)
+  - `PrecompiledCharsmap` decoder for the binary blob embedded in
+    SentencePiece `.model` files (DARTS double-array trie + normalized
+    string pool)
+  - `SpNormalizer` now applies leftmost-longest string-to-string
+    replacement (NFKC-like) before whitespace processing, matching
+    `google/sentencepiece` C++ behavior
+  - Resolves token mismatches for non-Latin scripts (Korean, Japanese, etc.)
+  - `_SerializableModelData` carries the charsmap for `encodeBatchParallel`
+    isolate workers
+  - JSON serialization (`toJson` / `TokenizerJsonLoader`) round-trips the
+    charsmap as base64 under the normalizer config
+- **Charsmap Memory Benchmark**
+  - `benchmark/charsmap_memory_benchmark.dart` — simulates realistic
+    Gemma/Llama charsmap sizes and measures per-isolate memory
+- 28 new tests in `test/precompiled_charsmap_test.dart` covering parsing,
+  normalization, prefix-sharing trie keys, and integration
+
+### Changed
+
+- **Charsmap Memory: −50% on Gemma 800 KB / 4 isolate workers (#25)**
+  - Added `PrecompiledCharsmap.toBytes()` for lossless binary reconstruction
+  - Removed the duplicate `_precompiledCharsmapBytes` field from
+    `SpNormalizer`; `precompiledCharsmapBytes` now serializes on demand
+  - Normalized string pool is copied to an owned buffer on parse so the
+    original model-file bytes can be garbage-collected
+  - DARTS trie hot path: bulk `Uint8List.sublistView` append, cached array
+    length in inner loop, sentinel-based prefix-match bookkeeping
+
 ## [1.3.2] - 2026-04-07
 
 ### Added

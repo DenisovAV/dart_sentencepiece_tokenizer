@@ -18,14 +18,15 @@ A lightweight, pure Dart implementation of SentencePiece tokenizer. Supports BPE
 - **Streaming API** - HuggingFace TextStreamer compatible for real-time LLM output
 - **HuggingFace Compatible** - JSON serialization, dynamic token addition, tokenize() API
 - **HuggingFace tokenizer.json** - Load tokenizers directly from HuggingFace `tokenizer.json` format
+- **Unicode Normalization** - Precompiled charsmap (DARTS trie) applies NFKC-like normalization, matching C++ SentencePiece for Korean/Japanese/etc.
 - **CI/CD** - GitHub Actions with format check, lint, and multi-version testing
-- **Well Tested** - 302+ tests with 100% pass rate
+- **Well Tested** - 330+ tests with 100% pass rate
 
 ## Installation
 
 ```yaml
 dependencies:
-  dart_sentencepiece_tokenizer: ^1.3.2
+  dart_sentencepiece_tokenizer: ^1.4.0
 ```
 
 ## Quick Start
@@ -511,7 +512,7 @@ Download SentencePiece models from HuggingFace:
 ## Testing
 
 ```bash
-# Run all tests (302+ tests)
+# Run all tests (330+ tests)
 dart test
 
 # Run specific test file
